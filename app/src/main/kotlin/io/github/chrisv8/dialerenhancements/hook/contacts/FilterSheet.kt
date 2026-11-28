@@ -11,6 +11,7 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.MotionEvent
@@ -126,7 +127,10 @@ internal class FilterSheet(private val ui: HostUi, context: Context) {
             addView(list.apply { addView(rows) }, MATCH_PARENT, WRAP_CONTENT)
             // Draw behind the gesture/navigation bar like other sheets, but keep the rows above it.
             setOnApplyWindowInsetsListener { view, insets ->
-                view.setPadding(0, 0, 0, insets.getInsets(WindowInsets.Type.navigationBars()).bottom + ui.dp(32))
+                val navigationBar =
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) insets.getInsets(WindowInsets.Type.navigationBars()).bottom
+                    else @Suppress("DEPRECATION") insets.systemWindowInsetBottom
+                view.setPadding(0, 0, 0, navigationBar + ui.dp(32))
                 insets
             }
         }
@@ -141,10 +145,13 @@ internal class FilterSheet(private val ui: HostUi, context: Context) {
             setGravity(Gravity.BOTTOM)
             setWindowAnimations(android.R.style.Animation_InputMethod)
             setDimAmount(0.32f)
-            setDecorFitsSystemWindows(false)
-            attributes = attributes.apply { fitInsetsTypes = 0 }
+            // Android 9 and 10 keep the sheet above the navigation bar instead.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                setDecorFitsSystemWindows(false)
+                attributes = attributes.apply { fitInsetsTypes = 0 }
+            }
             navigationBarColor = Color.TRANSPARENT
-            isNavigationBarContrastEnforced = false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) isNavigationBarContrastEnforced = false
         }
         dialog.show()
     }
