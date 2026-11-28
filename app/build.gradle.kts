@@ -22,8 +22,8 @@ android {
         applicationId = "io.github.chrisv8.dialerenhancements"
         minSdk = 28
         targetSdk = 37
-        versionCode = 10200
-        versionName = "1.2.0"
+        versionCode = 10300
+        versionName = "1.3.0"
         ndk {
             // DexKit ships native code; arm64 covers every Android 12+ phone.
             abiFilters += "arm64-v8a"

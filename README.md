@@ -17,6 +17,7 @@ An LSPosed module for **Google Phone** (`com.google.android.dialer`) that unlock
 - Hold without the "Hold and stop recording?" question; recording starts again by itself when the call comes off hold.
 - **Selected numbers, several at once:** Google Phone's Add button (Settings → Call recording → Selected numbers) opens a list where you tick numbers to add and untick numbers to remove, all in one go. You can also choose them in the Dialer Enhancements app; the changes are applied the next time you open that Google Phone screen. Every change goes through Google Phone's own code; the module never edits its settings file.
 - **Contacts tab filters** (on by default): the Contacts tab gets the account and label filters of Google Contacts. Pick *All contacts*, one account (for example a DAVx⁵ address book) or *Device*, and/or one label; both sheets show how many contacts each choice has. The list, its A–Z letters and the fast scroller follow the filter, and the choice is kept. Switching the feature on or off needs a restart of Google Phone.
+- **Hide view-only contacts from apps** (on by default): contacts that exist only in apps such as Signal, WhatsApp or Telegram are left out of the Contacts tab, as Google Contacts does by default, and these apps are left out of the account filter. A contact that is also saved on the phone or in an account stays. Search and the dialpad's suggestions are unchanged.
 
 ## Requirements
 

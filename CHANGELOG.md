@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 (2026-11-29)
 
 **New**
 - Google Phone's Contacts tab hides view-only contacts from connected apps (Signal, WhatsApp, Telegram, Messenger, …), as Google Contacts does by default. Only contacts that exist in such apps alone are hidden; a contact also saved on the phone or in an account (Google, CardDAV, …) stays, with all its details. These apps are also left out of the account filter, so a Signal or WhatsApp entry merged into a saved contact no longer shows up there. The "All contacts" and label counts in the filter sheets follow. Switch: *Contacts tab → Hide view-only contacts from apps* in the module's settings (on by default; works even with the account and label filters switched off). Search and the dialpad's suggestions are unchanged.

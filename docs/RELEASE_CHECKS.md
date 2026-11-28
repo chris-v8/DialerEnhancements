@@ -1,5 +1,17 @@
 # Release checks
 
+## 1.3.0 (2026-11-29)
+
+### Similarity check against CallRecording
+
+The CallRecording checkout is still not on this PC, so the text-string comparison was not run. The changes since 1.2.0 were searched for the identifiers listed in `docs/design/CALLRECORDING_PROVENANCE.md` §6: no hits. The only new settings key is `hide_view_only_contacts`. The new code (`hook/contacts/ViewOnlyAccounts.kt` and the view-only parts of the Contacts-tab code) was written for this project (see `docs/PROVENANCE.md`).
+
+### Other checks
+
+- Unit tests (new: `ContactFilterTest`) and lint pass; lint found nothing new.
+- Release APK signed with the personal-modules key (certificate SHA-256 `3c379dd2…ed097`), 16 KB page alignment checked.
+- The feature was tested on the phone with release-signed builds of the same code (see `docs/TEST_LOG.md`). Not tested: a contact that exists only in a view-only app (none on the test phone).
+
 ## 1.2.0 (2026-11-28)
 
 ### Similarity check against CallRecording
