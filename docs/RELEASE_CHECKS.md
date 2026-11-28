@@ -1,5 +1,17 @@
 # Release checks
 
+## 1.2.0 (2026-11-28)
+
+### Similarity check against CallRecording
+
+The CallRecording checkout used for the earlier checks is no longer on this PC, so the text-string comparison was not run. The new code (`hook/contacts/*`, `ContactFiltersFeature.kt`) was written by Chris for the standalone Contacts-tab-filters module (see `docs/PROVENANCE.md`). It was searched for the identifiers listed in `docs/design/CALLRECORDING_PROVENANCE.md` §6: no hits. The only new settings key is `contact_filters`.
+
+### Other checks
+
+- Unit tests and lint pass. Lint found window calls in the filter sheet that need Android 10 or 11 (the module's minimum is Android 9); they now run only where available, and older versions keep the sheet above the navigation bar.
+- Release APK signed with the personal-modules key (certificate SHA-256 `3c379dd2…ed097`), 16 KB page alignment checked.
+- The filters were tested on the phone with a debug build of the `contacts-filters` branch. The 1.2.0 release build has not been installed on the phone yet, and the sheet is untested on Android 9 and 10.
+
 ## 1.1.0 (2026-11-27)
 
 ### Similarity check against CallRecording
