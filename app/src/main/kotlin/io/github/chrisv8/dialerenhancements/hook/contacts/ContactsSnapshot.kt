@@ -18,7 +18,7 @@ import java.text.Collator
  * Contacts tab would show for it. Loaded on a background thread each time a sheet opens.
  */
 internal class ContactsSnapshot(
-    /** All contacts the tab shows without a filter. */
+    /** All contacts the tab shows without a filter (view-only ones left out when they are hidden). */
     val total: Int,
     /** Accounts that hold contacts, plus [AccountKey.DEVICE] (always, last). */
     val accounts: List<Pair<AccountKey, Int>>,
@@ -26,7 +26,8 @@ internal class ContactsSnapshot(
     val labels: List<Pair<LabelKey, Int>>,
 ) {
     companion object {
-        fun load(resolver: ContentResolver, accountTitle: (AccountKey) -> String): ContactsSnapshot {
+        /** [viewOnlyTypes]: accounts whose own contacts are hidden ([ContactFilter.hidesViewOnly]); empty to show all. */
+        fun load(resolver: ContentResolver, viewOnlyTypes: Set<String>, accountTitle: (AccountKey) -> String): ContactsSnapshot {
             // The same contacts as the tab's own query: everyone with a name.
             val visible = HashSet<Long>()
             resolver.query(
@@ -36,6 +37,8 @@ internal class ContactsSnapshot(
 
             val contactOfRawContact = HashMap<Long, Long>()
             val contactsByAccount = HashMap<AccountKey, HashSet<Long>>()
+            // Contacts with at least one entry that isn't view-only.
+            val normal = HashSet<Long>()
             resolver.query(
                 RawContacts.CONTENT_URI,
                 arrayOf(
@@ -48,6 +51,7 @@ internal class ContactsSnapshot(
                     val contactId = c.getLong(1)
                     contactOfRawContact[c.getLong(0)] = contactId
                     if (contactId !in visible) continue
+                    if (c.getString(2).let { it == null || it !in viewOnlyTypes }) normal += contactId
                     val account = AccountKey.of(c.getString(2), c.getString(3), c.getString(4))
                     contactsByAccount.getOrPut(account) { HashSet() } += contactId
                 }
@@ -68,6 +72,10 @@ internal class ContactsSnapshot(
                 }
             }
 
+            // An account's count needs no change: a chosen view-only account shows all its contacts,
+            // and every contact of a normal account has a normal entry.
+            val shown = if (viewOnlyTypes.isEmpty()) visible else normal
+
             val membersByGroup = HashMap<Long, HashSet<Long>>()
             resolver.query(
                 Data.CONTENT_URI, arrayOf(Data.RAW_CONTACT_ID, GroupMembership.GROUP_ROW_ID),
@@ -75,7 +83,7 @@ internal class ContactsSnapshot(
             )?.use { c ->
                 while (c.moveToNext()) {
                     val contactId = contactOfRawContact[c.getLong(0)] ?: continue
-                    if (contactId in visible) membersByGroup.getOrPut(c.getLong(1)) { HashSet() } += contactId
+                    if (contactId in shown) membersByGroup.getOrPut(c.getLong(1)) { HashSet() } += contactId
                 }
             }
 
@@ -93,7 +101,7 @@ internal class ContactsSnapshot(
                 .sortedWith(compareBy(labelAccountOrder) { it: LabelKey -> it.account }.thenBy(collator) { it.title })
                 .map { it to (membersByGroup[it.id]?.size ?: 0) }
 
-            return ContactsSnapshot(visible.size, accounts, labels)
+            return ContactsSnapshot(shown.size, accounts, labels)
         }
     }
 }

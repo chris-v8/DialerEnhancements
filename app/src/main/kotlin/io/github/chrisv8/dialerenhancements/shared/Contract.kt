@@ -31,6 +31,10 @@ object Contract {
         /** Account and label filters on Google Phone's Contacts tab. */
         const val CONTACT_FILTERS = "contact_filters"
         const val CONTACT_FILTERS_DEFAULT = true
+
+        /** Google Phone's Contacts tab leaves out contacts that exist only in view-only app accounts (Signal, WhatsApp, …). */
+        const val HIDE_VIEW_ONLY = "hide_view_only_contacts"
+        const val HIDE_VIEW_ONLY_DEFAULT = true
     }
 
     /** The module app's content provider that Google Phone reports to. */

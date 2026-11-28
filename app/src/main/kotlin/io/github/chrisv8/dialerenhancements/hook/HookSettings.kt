@@ -46,6 +46,11 @@ object HookSettings {
         get() = read { it.getBoolean(Contract.Settings.CONTACT_FILTERS, Contract.Settings.CONTACT_FILTERS_DEFAULT) }
             ?: Contract.Settings.CONTACT_FILTERS_DEFAULT
 
+    /** Read on every Contacts-tab list load. On when the settings can't be read. */
+    val hideViewOnlyContacts: Boolean
+        get() = read { it.getBoolean(Contract.Settings.HIDE_VIEW_ONLY, Contract.Settings.HIDE_VIEW_ONLY_DEFAULT) }
+            ?: Contract.Settings.HIDE_VIEW_ONLY_DEFAULT
+
     private fun <T> read(block: (SharedPreferences) -> T): T? = try {
         prefs?.let(block)
     } catch (_: Throwable) {

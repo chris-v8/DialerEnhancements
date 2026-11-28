@@ -236,6 +236,16 @@ private fun ContactsTabCard(settings: ModuleSettings, connected: Boolean) {
                 settings.contactFilters = it
             },
         )
+        var hideViewOnly by remember { mutableStateOf(settings.hideViewOnlyContacts) }
+        SwitchRow(
+            title = stringResource(R.string.setting_hide_view_only),
+            description = stringResource(R.string.setting_hide_view_only_description),
+            checked = hideViewOnly,
+            onChange = {
+                hideViewOnly = it
+                settings.hideViewOnlyContacts = it
+            },
+        )
         if (!connected) Secondary(stringResource(R.string.settings_offline))
     }
 }

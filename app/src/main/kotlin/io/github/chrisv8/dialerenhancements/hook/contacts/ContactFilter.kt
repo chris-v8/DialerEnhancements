@@ -43,12 +43,27 @@ internal data class LabelKey(val id: Long, val title: String, val account: Accou
 internal data class ContactFilter(val account: AccountKey? = null, val label: LabelKey? = null) {
 
     /**
-     * Extra SQL condition on the `Contacts` table (column `_id` is the contact id) with its
-     * arguments, or null when nothing is filtered.
+     * Whether contacts that exist only in the [viewOnlyTypes] accounts are left out. They are,
+     * unless one of those accounts is the chosen one: then the user asked to see exactly them.
      */
-    fun selection(): Pair<String, List<String>>? {
-        val clauses = ArrayList<String>(2)
+    fun hidesViewOnly(viewOnlyTypes: Set<String>): Boolean =
+        viewOnlyTypes.isNotEmpty() && account?.type !in viewOnlyTypes
+
+    /**
+     * Extra SQL condition on the `Contacts` table (column `_id` is the contact id) with its
+     * arguments, or null when nothing is filtered. Contacts whose every entry belongs to one of
+     * [viewOnlyTypes] are hidden (see [hidesViewOnly]); contacts merged with a phone, Google or
+     * other normal entry stay.
+     */
+    fun selection(viewOnlyTypes: Set<String> = emptySet()): Pair<String, List<String>>? {
+        val clauses = ArrayList<String>(3)
         val args = ArrayList<String>()
+        if (hidesViewOnly(viewOnlyTypes)) {
+            args += viewOnlyTypes
+            val marks = viewOnlyTypes.joinToString(",") { "?" }
+            clauses += "_id IN (SELECT contact_id FROM view_raw_contacts WHERE deleted=0" +
+                " AND (account_type IS NULL OR account_type NOT IN ($marks)))"
+        }
         account?.let { clauses += accountClause(it, args) }
         label?.let {
             args += it.id.toString()

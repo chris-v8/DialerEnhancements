@@ -19,9 +19,11 @@ import io.github.chrisv8.dialerenhancements.hook.HookSettings
 import io.github.chrisv8.dialerenhancements.hook.Hooks
 import io.github.chrisv8.dialerenhancements.hook.Installed
 import io.github.chrisv8.dialerenhancements.hook.Phase
+import io.github.chrisv8.dialerenhancements.hook.contacts.ContactFilter
 import io.github.chrisv8.dialerenhancements.hook.contacts.ContactsTab
 import io.github.chrisv8.dialerenhancements.hook.contacts.FilterBar
 import io.github.chrisv8.dialerenhancements.hook.contacts.FilterStore
+import io.github.chrisv8.dialerenhancements.hook.contacts.ViewOnlyAccounts
 import io.github.chrisv8.dialerenhancements.hook.find.Finder
 import io.github.chrisv8.dialerenhancements.hook.find.Match
 import io.github.chrisv8.dialerenhancements.hook.find.shape
@@ -36,9 +38,12 @@ import java.lang.reflect.Modifier
  * - The tab's single list query gets an extra condition for the chosen account or label, so
  *   the list, its A–Z index and the fast scroller all come from the same filtered query.
  * - After a filter change the reloaded list starts at the top.
+ * - The same query leaves out contacts that exist only in view-only app accounts
+ *   ([ViewOnlyAccounts]), unless such an account is the chosen filter.
  *
  * Switched with the "Contacts tab filters" setting: the bar appears from the next start of
- * Google Phone, and while the setting is off the list is never filtered.
+ * Google Phone, and while the setting is off the chosen filter is ignored. Hiding view-only
+ * contacts has its own setting, read on every list load.
  */
 object ContactFiltersFeature : Feature {
     override val id = FeatureIds.CONTACT_FILTERS
@@ -124,10 +129,12 @@ object ContactFiltersFeature : Feature {
             val uri = chain.getArg(0) as Uri?
             val selection = chain.getArg(2) as String?
             val context = AppContext.application
-            if (uri?.toString() != TAB_URI || selection !in TAB_SELECTIONS || context == null || !HookSettings.contactFilters) {
+            if (uri?.toString() != TAB_URI || selection !in TAB_SELECTIONS || context == null) {
                 return@intercept chain.proceed()
             }
-            val (extra, extraArgs) = FilterStore.get(context).selection() ?: return@intercept chain.proceed()
+            // The chosen filter only while the filters are on; view-only contacts are hidden either way.
+            val filter = if (HookSettings.contactFilters) FilterStore.get(context) else ContactFilter()
+            val (extra, extraArgs) = filter.selection(ViewOnlyAccounts.hiddenTypes(context)) ?: return@intercept chain.proceed()
             @Suppress("UNCHECKED_CAST")
             val args = (chain.getArg(3) as Array<String>?).orEmpty().toList() + extraArgs
             chain.proceed(arrayOf(uri, chain.getArg(1), "($selection) AND $extra", args.toTypedArray(), chain.getArg(4)))

@@ -233,7 +233,7 @@ internal class FilterBar private constructor(
         val resolver = context.contentResolver
         worker.execute {
             val snapshot = try {
-                ContactsSnapshot.load(resolver, ::title)
+                ContactsSnapshot.load(resolver, ViewOnlyAccounts.hiddenTypes(context), ::title)
             } catch (t: Throwable) {
                 HookLog.error(FeatureIds.CONTACT_FILTERS, "Could not read accounts and labels", t)
                 null
