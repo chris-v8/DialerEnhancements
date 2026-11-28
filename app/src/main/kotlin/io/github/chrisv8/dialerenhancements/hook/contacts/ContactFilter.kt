@@ -44,7 +44,8 @@ internal data class ContactFilter(val account: AccountKey? = null, val label: La
 
     /**
      * Whether contacts that exist only in the [viewOnlyTypes] accounts are left out. They are,
-     * unless one of those accounts is the chosen one: then the user asked to see exactly them.
+     * unless one of those accounts is the chosen one (a choice kept from while the setting was
+     * off; the account menu doesn't offer them while it is on).
      */
     fun hidesViewOnly(viewOnlyTypes: Set<String>): Boolean =
         viewOnlyTypes.isNotEmpty() && account?.type !in viewOnlyTypes

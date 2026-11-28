@@ -62,7 +62,7 @@
     <string name="setting_contact_filters">Account and label filters</string>
     <string name="setting_contact_filters_description">Google Phone\'s Contacts tab gets the account and label filters of Google Contacts. Switching on or off takes effect after Google Phone is force-stopped and opened again.</string>
     <string name="setting_hide_view_only">Hide view-only contacts from apps</string>
-    <string name="setting_hide_view_only_description">Contacts that exist only in apps such as Signal, WhatsApp or Telegram are left out of Google Phone\'s Contacts tab, as Google Contacts does by default. Contacts that are also saved on the phone or in an account stay. Choosing such an app in the account filter still shows its contacts. Takes effect the next time the Contacts tab loads its list.</string>
+    <string name="setting_hide_view_only_description">Contacts that exist only in apps such as Signal, WhatsApp or Telegram are left out of Google Phone\'s Contacts tab, as Google Contacts does by default. These apps are also left out of the account filter. Contacts that are also saved on the phone or in an account stay. Takes effect the next time the Contacts tab loads its list.</string>
 
     <!-- Shown inside Google Phone, on the Contacts tab. -->
     <string name="contacts_filter_all">All contacts</string>

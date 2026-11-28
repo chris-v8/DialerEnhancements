@@ -20,13 +20,16 @@ import java.text.Collator
 internal class ContactsSnapshot(
     /** All contacts the tab shows without a filter (view-only ones left out when they are hidden). */
     val total: Int,
-    /** Accounts that hold contacts, plus [AccountKey.DEVICE] (always, last). */
+    /** Accounts that hold contacts, plus [AccountKey.DEVICE] (always, last); hidden view-only apps left out. */
     val accounts: List<Pair<AccountKey, Int>>,
     /** User labels grouped by account (device labels first), each with its member count. */
     val labels: List<Pair<LabelKey, Int>>,
 ) {
     companion object {
-        /** [viewOnlyTypes]: accounts whose own contacts are hidden ([ContactFilter.hidesViewOnly]); empty to show all. */
+        /**
+         * [viewOnlyTypes]: view-only app accounts to hide; empty to show all. They are left out of
+         * the account and label lists, and contacts that exist only in them aren't counted.
+         */
         fun load(resolver: ContentResolver, viewOnlyTypes: Set<String>, accountTitle: (AccountKey) -> String): ContactsSnapshot {
             // The same contacts as the tab's own query: everyone with a name.
             val visible = HashSet<Long>()
@@ -51,7 +54,8 @@ internal class ContactsSnapshot(
                     val contactId = c.getLong(1)
                     contactOfRawContact[c.getLong(0)] = contactId
                     if (contactId !in visible) continue
-                    if (c.getString(2).let { it == null || it !in viewOnlyTypes }) normal += contactId
+                    if (c.getString(2) in viewOnlyTypes) continue
+                    normal += contactId
                     val account = AccountKey.of(c.getString(2), c.getString(3), c.getString(4))
                     contactsByAccount.getOrPut(account) { HashSet() } += contactId
                 }
@@ -68,12 +72,12 @@ internal class ContactsSnapshot(
             )?.use { c ->
                 while (c.moveToNext()) {
                     val title = c.getString(1)?.takeIf { it.isNotBlank() } ?: continue
+                    if (c.getString(2) in viewOnlyTypes) continue
                     groups += LabelKey(c.getLong(0), title, AccountKey.of(c.getString(2), c.getString(3), c.getString(4)))
                 }
             }
 
-            // An account's count needs no change: a chosen view-only account shows all its contacts,
-            // and every contact of a normal account has a normal entry.
+            // Every contact of a normal account has a normal entry, so the account counts need no change.
             val shown = if (viewOnlyTypes.isEmpty()) visible else normal
 
             val membersByGroup = HashMap<Long, HashSet<Long>>()

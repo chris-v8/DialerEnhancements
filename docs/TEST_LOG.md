@@ -4,7 +4,7 @@ Results of tests on a real phone, newest first. "Spec D-n" refers to the accepta
 
 ## 2026-11-28: hide view-only contacts (after 1.2.0), same phone, Google Phone 175.0.763896600
 
-Release-signed build of commit 875561c installed over 1.2.0. Contacts on the phone: 82 DAVx5 entries (editable) and 8 Signal entries, all 8 merged with DAVx5 contacts. Counts only, no names or numbers read.
+Release-signed builds of this work installed over 1.2.0. Contacts on the phone: 82 DAVx5 entries (editable) and 8 Signal entries, all 8 merged with DAVx5 contacts. Counts only, no names or numbers read.
 
 | Test | Result |
 |---|---|
@@ -13,7 +13,8 @@ Release-signed build of commit 875561c installed over 1.2.0. Contacts on the pho
 | Hiding condition on the phone's database | Pass: 82 of 82 kept (no Signal-only contacts); with DAVx5 also treated as view-only 0 kept; with only DAVx5 treated as view-only the 8 merged Signal contacts kept. |
 | Contacts tab with the switch on | Pass (user): 82 contacts. |
 | New switch shown in the module's settings | Pass (user). |
-| Signal chosen in the account filter | Pass (user): its 8 contacts shown. |
+| Signal chosen in the account filter (first version) | Pass (user): its 8 contacts shown. The user then asked for Signal to be left out of the account filter instead. |
+| Account filter after that change | Pass: All contacts 82, the two DAVx5 address books 31 and 51, Device 0; no Signal row. |
 
 Not tested: a contact that exists only in a view-only app (none on this phone); switch off (gives the same 82 here).
 
